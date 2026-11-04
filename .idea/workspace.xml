@@ -4,9 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="pasz">
+    <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="admin feluleti részek pozicionálása">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/admin.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/admin.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/admin.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/admin.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -87,6 +88,7 @@
     <MESSAGE value="foglalások listázása" />
     <MESSAGE value="asztalok kezelése" />
     <MESSAGE value="pasz" />
-    <option name="LAST_COMMIT_MESSAGE" value="pasz" />
+    <MESSAGE value="admin feluleti részek pozicionálása" />
+    <option name="LAST_COMMIT_MESSAGE" value="admin feluleti részek pozicionálása" />
   </component>
 </project>
