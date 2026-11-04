@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/Mernoki-szoftverfejlesztes-etterem-idopontfoglalas.iml" filepath="$PROJECT_DIR$/.idea/Mernoki-szoftverfejlesztes-etterem-idopontfoglalas.iml" />
+      <module fileurl="file://$PROJECT_DIR$/restaurant-reservation/restaurant-reservation.iml" filepath="$PROJECT_DIR$/restaurant-reservation/restaurant-reservation.iml" />
     </modules>
   </component>
 </project>
