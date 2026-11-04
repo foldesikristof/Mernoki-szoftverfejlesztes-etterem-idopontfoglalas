@@ -4,6 +4,119 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>La Tavola | Adminisztráció</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        header {
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .panel, .stat {
+            padding: 22px;
+            margin: 22px 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .stat-number {
+            margin-top: 8px;
+        }
+
+        .toolbar, .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        input, select, button {
+            padding: 10px 12px;
+        }
+
+        input, select {
+            max-width: 100%;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+            vertical-align: top;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 8px;
+            white-space: nowrap;
+        }
+
+        .message {
+            margin: 14px 0;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .check input {
+            width: auto;
+        }
+
+        /* Mobil nézet elrendezései */
+        @media (max-width: 650px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            .panel {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
 <body>
 <header>
