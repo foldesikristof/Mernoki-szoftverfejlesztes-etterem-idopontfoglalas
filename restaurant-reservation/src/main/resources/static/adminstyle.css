@@ -1,0 +1,198 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #FDF8F2;
+    color: #382B25;
+}
+
+header {
+    background: #7A2821;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font: 26px Georgia, serif;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo span {
+    color: #D4843E;
+}
+
+header a {
+    color: white;
+}
+
+main {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+h1, h2 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+}
+
+h1 {
+    margin-bottom: 8px;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+.muted {
+    color: #737b73;
+}
+
+.panel, .stat {
+    background: white;
+    border: 1px solid #EADDD1;
+    border-radius: 12px;
+    padding: 22px;
+    margin: 22px 0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.stat-number {
+    font-size: 30px;
+    margin-top: 8px;
+    font-weight: bold;
+}
+
+.toolbar, .form-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+input, select, button {
+    font: inherit;
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+input, select {
+    border: 1px solid #D9CFC6;
+    background: white;
+    max-width: 100%;
+}
+
+button {
+    border: 0;
+    background: #7A2821;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #99332A;
+}
+
+button.secondary {
+    background: #8A7A6E;
+}
+
+button.danger {
+    background: #C43939;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    text-align: left;
+    padding: 12px 10px;
+    border-bottom: 1px solid #EADDD1;
+    vertical-align: top;
+}
+
+th {
+    background: #F2EAE1;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 8px;
+    background: #fff0d4;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.status.CONFIRMED {
+    background: #e1f4e5;
+}
+
+.status.CANCELLED {
+    background: #fce5e3;
+}
+
+.message {
+    margin: 14px 0;
+    color: #737b73;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field label {
+    font-size: 13px;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.check input {
+    width: auto;
+}
+
+/* Mobil nézet elrendezései */
+@media (max-width: 650px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+    .panel {
+        padding: 15px;
+    }
+}

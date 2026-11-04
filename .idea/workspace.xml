@@ -4,11 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="admin, atszinezes">
+    <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="A két oldal teljesen késznek szánt dizájnal">
+      <change afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/adminstyle.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/indexstyle.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/admin.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/admin.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/logo.jpg" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/admin.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/admin.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/index.html" afterDir="false" />
     </list>
@@ -93,6 +94,7 @@
     <MESSAGE value="pasz" />
     <MESSAGE value="admin feluleti részek pozicionálása" />
     <MESSAGE value="admin, atszinezes" />
-    <option name="LAST_COMMIT_MESSAGE" value="admin, atszinezes" />
+    <MESSAGE value="A két oldal teljesen késznek szánt dizájnal" />
+    <option name="LAST_COMMIT_MESSAGE" value="A két oldal teljesen késznek szánt dizájnal" />
   </component>
 </project>
