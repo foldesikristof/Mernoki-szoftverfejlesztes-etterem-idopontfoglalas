@@ -140,5 +140,113 @@
     Egyetemi projekt
 </footer>
 
+<script>
+    let allTables = [];
+
+    async function loadTables() {
+        const select = document.getElementById("tableId");
+        const grid = document.getElementById("tableGrid");
+
+        try {
+            const res = await fetch("/api/tables");
+            allTables = await res.json();
+            renderTables();
+        } catch (e) {
+            select.innerHTML = `<option value="">Hiba az asztalok betöltésekor</option>`;
+            grid.innerHTML = `<p class="error">Nem sikerült betölteni az asztalokat.</p>`;
+        }
+    }
+
+    function renderTables() {
+        const select = document.getElementById("tableId");
+        const grid = document.getElementById("tableGrid");
+        const guestCount = parseInt(document.getElementById("guestCount").value || "1", 10);
+        const wantWindow = document.getElementById("nearWindow").checked;
+        const wantAccessible = document.getElementById("accessible").checked;
+
+        const filtered = allTables.filter(t =>
+            t.capacity >= guestCount &&
+            (!wantWindow || t.nearWindow) &&
+            (!wantAccessible || t.accessible)
+        );
+
+        const currentVal = select.value;
+        select.innerHTML = `<option value="">Válassz asztalt...</option>`;
+        for (const t of filtered) {
+            const tags = [];
+            if (t.nearWindow) tags.push("ablak mellett");
+            if (t.accessible) tags.push("akadálymentes");
+            const extra = tags.length ? ` (${tags.join(", ")})` : "";
+            const opt = document.createElement("option");
+            opt.value = t.id;
+            opt.textContent = `${t.tableNumber}. asztal – ${t.capacity} fő${extra}`;
+            select.appendChild(opt);
+        }
+        if (filtered.some(t => String(t.id) === currentVal)) {
+            select.value = currentVal;
+        }
+
+        if (!allTables.length) {
+            grid.innerHTML = `<p>Jelenleg nincs felvett asztal.</p>`;
+            return;
+        }
+
+        grid.innerHTML = allTables.map(t => `
+        <div class="table-card">
+            <h3>${t.tableNumber}. asztal</h3>
+            <p>Férőhely: <strong>${t.capacity} fő</strong></p>
+            <p>${t.nearWindow ? "✓ Ablak mellett" : "– Nem ablak melletti"}</p>
+            <p>${t.accessible ? "✓ Akadálymentes" : "– Nem akadálymentes"}</p>
+        </div>
+    `).join("");
+    }
+
+    document.getElementById("guestCount").addEventListener("input", renderTables);
+    document.getElementById("nearWindow").addEventListener("change", renderTables);
+    document.getElementById("accessible").addEventListener("change", renderTables);
+
+    document.getElementById("reservationForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("message");
+        const btn = document.getElementById("submitButton");
+        btn.disabled = true;
+        msg.textContent = "Foglalás küldése...";
+
+        const payload = {
+            guestName: document.getElementById("guestName").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            reservationDateTime: document.getElementById("reservationDateTime").value,
+            guestCount: parseInt(document.getElementById("guestCount").value, 10),
+            tableId: parseInt(document.getElementById("tableId").value, 10),
+            specialRequests: document.getElementById("specialRequests").value.trim()
+        };
+
+        try {
+            const res = await fetch("/api/reservations", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                msg.textContent = data.message || "Hiba történt a foglalás során.";
+            } else {
+                msg.textContent = "Sikeres foglalás! Hamarosan visszaigazoljuk.";
+                e.target.reset();
+                document.getElementById("guestCount").value = 2;
+                renderTables();
+            }
+        } catch (err) {
+            msg.textContent = "Hálózati hiba történt.";
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    loadTables();
+</script>
+
 </body>
 </html>
