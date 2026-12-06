@@ -4,8 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="Oldal - adatbazissal mostmar ujra">
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/Log.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/Log.html" afterDir="false" />
+    <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="Oldal - Log oldal hozzaadva">
+      <change beforePath="$PROJECT_DIR$/data/almakompot.mv.db" beforeDir="false" afterPath="$PROJECT_DIR$/data/almakompot.mv.db" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -131,6 +131,7 @@
     <MESSAGE value="A két oldal teljesen késznek szánt dizájnal" />
     <MESSAGE value="Oldal - adatbazissal mostmar" />
     <MESSAGE value="Oldal - adatbazissal mostmar ujra" />
-    <option name="LAST_COMMIT_MESSAGE" value="Oldal - adatbazissal mostmar ujra" />
+    <MESSAGE value="Oldal - Log oldal hozzaadva" />
+    <option name="LAST_COMMIT_MESSAGE" value="Oldal - Log oldal hozzaadva" />
   </component>
 </project>
