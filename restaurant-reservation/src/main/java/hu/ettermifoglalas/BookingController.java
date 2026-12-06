@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
@@ -14,14 +15,18 @@ public class BookingController {
 
     private final RestaurantTableRepository tableRepository;
     private final ReservationRepository reservationRepository;
+    private final OpeningHoursRepository openingHoursRepository;
+    private final ReservationLogRepository reservationLogRepository;
 
     public BookingController(RestaurantTableRepository tableRepository,
-                             ReservationRepository reservationRepository) {
+                             ReservationRepository reservationRepository,
+                             OpeningHoursRepository openingHoursRepository,
+                             ReservationLogRepository reservationLogRepository) {
         this.tableRepository = tableRepository;
         this.reservationRepository = reservationRepository;
+        this.openingHoursRepository = openingHoursRepository;
+        this.reservationLogRepository = reservationLogRepository;
     }
-
-    // --- ASZTALOK ---
 
     @GetMapping("/tables")
     public List<RestaurantTable> getTables() {
@@ -56,7 +61,12 @@ public class BookingController {
         return ResponseEntity.noContent().build();
     }
 
-    // --- FOGLALÁSOK ---
+
+    @GetMapping("/opening-hours")
+    public List<OpeningHours> getOpeningHours() {
+        return openingHoursRepository.findAll();
+    }
+
 
     public record ReservationRequest(
             String guestName,
@@ -71,6 +81,11 @@ public class BookingController {
     @GetMapping("/reservations")
     public List<Reservation> getReservations() {
         return reservationRepository.findAllByOrderByReservationDateTimeDesc();
+    }
+
+    @GetMapping("/reservation-logs")
+    public List<ReservationLog> getReservationLogs() {
+        return reservationLogRepository.findAllByOrderByChangedAtDesc();
     }
 
     @PostMapping("/reservations")
@@ -95,8 +110,20 @@ public class BookingController {
         }
 
         LocalDateTime dateTime = LocalDateTime.parse(req.reservationDateTime());
+        String dayName = dateTime.getDayOfWeek().name(); // pl. MONDAY, SUNDAY
+        LocalTime time = dateTime.toLocalTime();
 
-        // Egyszerű ütközésvizsgálat ugyanarra az asztalra és időpontra (nem törölt foglalásoknál)
+        var hoursOpt = openingHoursRepository.findByDayOfWeekIgnoreCase(dayName);
+        if (hoursOpt.isPresent()) {
+            OpeningHours oh = hoursOpt.get();
+            if (oh.isClosed() || time.isBefore(oh.getOpenTime()) || time.isAfter(oh.getCloseTime())) {
+                return ResponseEntity.badRequest().body(
+                        Map.of("message", "A kiválasztott időpontban az étterem zárva tart (" +
+                                oh.getOpenTime() + " - " + oh.getCloseTime() + ").")
+                );
+            }
+        }
+
         boolean conflict = reservationRepository.findAll().stream()
                 .filter(r -> r.getTable() != null && r.getTable().getId().equals(table.getId()))
                 .filter(r -> !"CANCELLED".equalsIgnoreCase(r.getStatus()))
@@ -118,6 +145,15 @@ public class BookingController {
         reservation.setSpecialRequests(req.specialRequests());
 
         Reservation saved = reservationRepository.save(reservation);
+
+        ReservationLog log = new ReservationLog();
+        log.setReservation(saved);
+        log.setOldStatus(null);
+        log.setNewStatus("PENDING");
+        log.setChangedAt(LocalDateTime.now());
+        log.setNote("Új foglalás létrehozva");
+        reservationLogRepository.save(log);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
@@ -129,8 +165,31 @@ public class BookingController {
         }
         return reservationRepository.findById(id)
                 .map(r -> {
+                    String oldStatus = r.getStatus();
                     r.setStatus(newStatus);
-                    return ResponseEntity.ok(reservationRepository.save(r));
+                    Reservation saved = reservationRepository.save(r);
+
+                    ReservationLog log = new ReservationLog();
+                    log.setReservation(saved);
+                    log.setOldStatus(oldStatus);
+                    log.setNewStatus(newStatus);
+                    log.setChangedAt(LocalDateTime.now());
+                    log.setNote("Állapot módosítva: " + oldStatus + " -> " + newStatus);
+                    reservationLogRepository.save(log);
+
+                    if ("CANCELLED".equalsIgnoreCase(newStatus)) {
+                        System.out.println("ÉRTESÍTÉS (" + saved.getEmail() +
+                                "): A(z) #" + saved.getId() +
+                                " azonosítójú foglalás (" + saved.getGuestName() +
+                                ", " + saved.getReservationDateTime() + ") le lett mondva.");
+                    } else if ("CONFIRMED".equalsIgnoreCase(newStatus)) {
+                        System.out.println("ÉRTESÍTÉS (" + saved.getEmail() +
+                                "): A(z) #" + saved.getId() +
+                                " azonosítójú foglalás (" + saved.getGuestName() +
+                                ", " + saved.getReservationDateTime() + ") meg lett erősítve.");
+                    }
+
+                    return ResponseEntity.ok(saved);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
