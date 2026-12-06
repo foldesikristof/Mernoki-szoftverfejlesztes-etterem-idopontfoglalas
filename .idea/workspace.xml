@@ -4,18 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="A két oldal teljesen késznek szánt dizájnal">
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/restaurant-reservation.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/admin.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/admin.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/admin.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/admin.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/index.html" afterDir="false" />
-    </list>
+    <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="Oldal - adatbazissal mostmar ujra" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -114,6 +103,17 @@
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Az oldalon lévő komponensek helyre igazítása" />
     <MESSAGE value="Háttérszín beállítása" />
@@ -125,6 +125,8 @@
     <MESSAGE value="admin feluleti részek pozicionálása" />
     <MESSAGE value="admin, atszinezes" />
     <MESSAGE value="A két oldal teljesen késznek szánt dizájnal" />
-    <option name="LAST_COMMIT_MESSAGE" value="A két oldal teljesen késznek szánt dizájnal" />
+    <MESSAGE value="Oldal - adatbazissal mostmar" />
+    <MESSAGE value="Oldal - adatbazissal mostmar ujra" />
+    <option name="LAST_COMMIT_MESSAGE" value="Oldal - adatbazissal mostmar ujra" />
   </component>
 </project>
