@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Almakompót | Asztalfoglalás</title>
     <link rel="stylesheet" href="indexstyle.css">
-
 </head>
 <body>
 
@@ -34,8 +33,8 @@
 
     <div class="hero-note">
         <strong>Asztalfoglalás egyszerűen</strong><br>
-        Válaszd ki az időpontot, add meg a vendégek számát,
-        és jelezd, ha különleges igényed van.
+        Válaszd ki a dátumot és az időpontot a mai naptól kezdődően,
+        add meg a vendégek számát, és jelezd különleges igényeidet.
     </div>
 </section>
 
@@ -43,8 +42,8 @@
     <section class="booking-card" id="foglalas">
         <h2>Foglalj asztalt!</h2>
         <p class="subtitle">
-            Töltsd ki az alábbi mezőket. A rendszer ellenőrzi
-            a választott asztal férőhelyét és foglaltságát.
+            Töltsd ki az alábbi mezőket. A rendszer ellenőrzi a nyitvatartást,
+            valamint a választott asztal férőhelyét és foglaltságát.
         </p>
 
         <form id="reservationForm">
@@ -75,6 +74,7 @@
                     <input id="reservationDateTime"
                            name="reservationDateTime"
                            type="datetime-local" required>
+                    <small id="openingHoursHint" class="subtitle"></small>
                 </div>
 
                 <div class="field">
@@ -124,6 +124,7 @@
             </div>
         </form>
     </section>
+
     <section class="tables-section" id="asztalok">
         <h2>Asztalaink</h2>
         <p class="subtitle">
@@ -141,7 +142,72 @@
 </footer>
 
 <script>
+    const DAY_NAMES = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
     let allTables = [];
+    let allOpeningHours = [];
+
+    function getTodayDateString() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+
+    function applyMinDateBounds() {
+        const today = getTodayDateString();
+        const dtInput = document.getElementById("reservationDateTime");
+        dtInput.min = `${today}T00:00`;
+        dtInput.removeAttribute("max");
+
+        if (!dtInput.value) {
+            dtInput.value = `${today}T12:00`;
+        }
+        updateOpeningHoursHint();
+    }
+
+    async function loadOpeningHours() {
+        try {
+            const res = await fetch("/api/opening-hours");
+            if (!res.ok) return;
+            allOpeningHours = await res.json();
+            updateOpeningHoursHint();
+        } catch (e) {
+            // A backend így is ellenőrzi a nyitvatartást
+        }
+    }
+
+    function getOpeningHoursForDate(datePart) {
+        if (!datePart || !allOpeningHours.length) return null;
+        const [y, m, d] = datePart.split("-").map(Number);
+        const dayIndex = new Date(y, m - 1, d).getDay();
+        const dayName = DAY_NAMES[dayIndex];
+        return allOpeningHours.find(item =>
+            String(item.dayOfWeek).toUpperCase() === dayName
+        ) || null;
+    }
+
+    function updateOpeningHoursHint() {
+        const hint = document.getElementById("openingHoursHint");
+        const dtValue = document.getElementById("reservationDateTime").value;
+        if (!dtValue) {
+            hint.textContent = "";
+            return;
+        }
+        const datePart = dtValue.split("T")[0];
+        const oh = getOpeningHoursForDate(datePart);
+        if (!oh) {
+            hint.textContent = "";
+            return;
+        }
+        if (oh.closed) {
+            hint.textContent = "A kiválasztott napon az étterem zárva tart.";
+        } else {
+            const openStr = String(oh.openTime).slice(0, 5);
+            const closeStr = String(oh.closeTime).slice(0, 5);
+            hint.textContent = `Nyitvatartás ezen a napon: ${openStr} – ${closeStr}`;
+        }
+    }
 
     async function loadTables() {
         const select = document.getElementById("tableId");
@@ -192,23 +258,63 @@
         }
 
         grid.innerHTML = allTables.map(t => `
-        <div class="table-card">
-            <h3>${t.tableNumber}. asztal</h3>
-            <p>Férőhely: <strong>${t.capacity} fő</strong></p>
-            <p>${t.nearWindow ? "✓ Ablak mellett" : "– Nem ablak melletti"}</p>
-            <p>${t.accessible ? "✓ Akadálymentes" : "– Nem akadálymentes"}</p>
-        </div>
-    `).join("");
+            <div class="table-card">
+                <h3>${t.tableNumber}. asztal</h3>
+                <p>Férőhely: <strong>${t.capacity} fő</strong></p>
+                <p>${t.nearWindow ? "✓ Ablak mellett" : "– Nem ablak melletti"}</p>
+                <p>${t.accessible ? "✓ Akadálymentes" : "– Nem akadálymentes"}</p>
+            </div>
+        `).join("");
     }
 
+    function validateReservationDateTime(dtValue) {
+        if (!dtValue || !dtValue.includes("T")) {
+            return "Add meg a foglalás dátumát és időpontját.";
+        }
+
+        const today = getTodayDateString();
+        const [datePart, timePartRaw] = dtValue.split("T");
+
+        if (datePart < today) {
+            return `Csak a mai naptól (${today}) kezdődően lehet foglalni.`;
+        }
+
+        const oh = getOpeningHoursForDate(datePart);
+        if (oh) {
+            if (oh.closed) {
+                return "A kiválasztott napon az étterem zárva tart.";
+            }
+            const selectedTime = timePartRaw.slice(0, 5);
+            const openTime = String(oh.openTime).slice(0, 5);
+            const closeTime = String(oh.closeTime).slice(0, 5);
+
+            if (selectedTime < openTime || selectedTime > closeTime) {
+                return `A kiválasztott időpont kívül esik a nyitvatartáson (${openTime} – ${closeTime}).`;
+            }
+        }
+
+        return null;
+    }
+
+    document.getElementById("reservationDateTime").addEventListener("input", updateOpeningHoursHint);
     document.getElementById("guestCount").addEventListener("input", renderTables);
     document.getElementById("nearWindow").addEventListener("change", renderTables);
     document.getElementById("accessible").addEventListener("change", renderTables);
 
     document.getElementById("reservationForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        applyMinDateBounds();
+
         const msg = document.getElementById("message");
         const btn = document.getElementById("submitButton");
+        const dtValue = document.getElementById("reservationDateTime").value;
+
+        const validationError = validateReservationDateTime(dtValue);
+        if (validationError) {
+            msg.textContent = validationError;
+            return;
+        }
+
         btn.disabled = true;
         msg.textContent = "Foglalás küldése...";
 
@@ -216,7 +322,7 @@
             guestName: document.getElementById("guestName").value.trim(),
             email: document.getElementById("email").value.trim(),
             phone: document.getElementById("phone").value.trim(),
-            reservationDateTime: document.getElementById("reservationDateTime").value,
+            reservationDateTime: dtValue,
             guestCount: parseInt(document.getElementById("guestCount").value, 10),
             tableId: parseInt(document.getElementById("tableId").value, 10),
             specialRequests: document.getElementById("specialRequests").value.trim()
@@ -233,10 +339,13 @@
             if (!res.ok) {
                 msg.textContent = data.message || "Hiba történt a foglalás során.";
             } else {
-                msg.textContent = "Sikeres foglalás! Hamarosan visszaigazoljuk.";
-                e.target.reset();
-                document.getElementById("guestCount").value = 2;
-                renderTables();
+                const selectedTable = allTables.find(t => String(t.id) === String(payload.tableId));
+                sessionStorage.setItem("lastReservation", JSON.stringify({
+                    ...payload,
+                    status: data.status || "PENDING",
+                    tableNumber: selectedTable ? selectedTable.tableNumber : data.table?.tableNumber
+                }));
+                window.location.href = "sikeres-foglalas.html";
             }
         } catch (err) {
             msg.textContent = "Hálózati hiba történt.";
@@ -245,6 +354,8 @@
         }
     });
 
+    applyMinDateBounds();
+    loadOpeningHours();
     loadTables();
 </script>
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>La Tavola | Adminisztráció</title>
+    <title>Almakompót | Adminisztráció</title>
     <link rel="stylesheet" href="adminstyle.css">
 </head>
 <body>
@@ -13,6 +13,7 @@
         <div><span>Alma</span>kompót | Admin</div>
     </div>
     <div>
+        <a href="log.html">Napló</a>
         <a href="/">Vissza a vendégoldalra</a>
         <form action="/logout" method="post" style="display:inline">
             <button type="submit" class="secondary">Kijelentkezés</button>
@@ -37,6 +38,7 @@
             <div class="stat-number" id="confirmedCount">–</div>
         </div>
     </section>
+
     <section class="panel">
         <h2>Foglalások</h2>
         <div class="toolbar">
@@ -68,50 +70,52 @@
                 <tbody id="reservationRows"></tbody>
             </table>
         </div>
-    </section><section class="panel">
-    <h2>Asztalok kezelése</h2>
-    <p class="muted">Új asztal felvétele vagy meglévő asztal módosítása.</p>
+    </section>
 
-    <form id="tableForm">
-        <div class="form-grid">
-            <div class="field">
-                <label for="tableNumber">Asztalszám</label>
-                <input id="tableNumber" type="number" min="1" max="100" required>
+    <section class="panel">
+        <h2>Asztalok kezelése</h2>
+        <p class="muted">Új asztal felvétele vagy meglévő asztal módosítása.</p>
+
+        <form id="tableForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="tableNumber">Asztalszám</label>
+                    <input id="tableNumber" type="number" min="1" max="100" required>
+                </div>
+                <div class="field">
+                    <label for="capacity">Férőhely</label>
+                    <input id="capacity" type="number" min="1" max="20" required>
+                </div>
+                <label class="check">
+                    <input id="nearWindow" type="checkbox"> Ablak mellett
+                </label>
+                <label class="check">
+                    <input id="accessible" type="checkbox"> Akadálymentes
+                </label>
             </div>
-            <div class="field">
-                <label for="capacity">Férőhely</label>
-                <input id="capacity" type="number" min="1" max="20" required>
-            </div>
-            <label class="check">
-                <input id="nearWindow" type="checkbox"> Ablak mellett
-            </label>
-            <label class="check">
-                <input id="accessible" type="checkbox"> Akadálymentes
-            </label>
+            <button id="saveTableButton" type="submit">Asztal hozzáadása</button>
+            <button id="cancelEditButton" class="secondary" type="button" hidden>
+                Mégse
+            </button>
+        </form>
+
+        <div id="tableMessage" class="message" role="status"></div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Asztal</th>
+                    <th>Férőhely</th>
+                    <th>Ablak mellett</th>
+                    <th>Akadálymentes</th>
+                    <th>Műveletek</th>
+                </tr>
+                </thead>
+                <tbody id="tableRows"></tbody>
+            </table>
         </div>
-        <button id="saveTableButton" type="submit">Asztal hozzáadása</button>
-        <button id="cancelEditButton" class="secondary" type="button" hidden>
-            Mégse
-        </button>
-    </form>
-
-    <div id="tableMessage" class="message" role="status"></div>
-
-    <div class="table-wrapper">
-        <table>
-            <thead>
-            <tr>
-                <th>Asztal</th>
-                <th>Férőhely</th>
-                <th>Ablak mellett</th>
-                <th>Akadálymentes</th>
-                <th>Műveletek</th>
-            </tr>
-            </thead>
-            <tbody id="tableRows"></tbody>
-        </table>
-    </div>
-</section>
+    </section>
 </main>
 
 <script>
@@ -154,7 +158,9 @@
         });
 
         const tbody = document.getElementById("reservationRows");
-        tbody.innerHTML = filtered.map(r => `
+        tbody.innerHTML = filtered.map(r => {
+            const isCancelled = r.status === "CANCELLED";
+            return `
         <tr>
             <td><strong>${escapeHtml(r.guestName)}</strong><br><small>${escapeHtml(r.email)}</small></td>
             <td>${escapeHtml((r.reservationDateTime || "").replace("T", " ").slice(0, 16))}</td>
@@ -165,9 +171,39 @@
             <td>
                 <button type="button" onclick="changeStatus(${r.id}, 'CONFIRMED')">Megerősít</button>
                 <button type="button" class="secondary" onclick="changeStatus(${r.id}, 'CANCELLED')">Lemond</button>
+                ${isCancelled ? `<button type="button" class="secondary" onclick="deleteReservation(${r.id})">Töröl</button>` : ""}
             </td>
         </tr>
-    `).join("");
+    `;
+        }).join("");
+    }
+
+    async function deleteReservation(id) {
+        const msgEl = document.getElementById("reservationMessage");
+        try {
+            const res = await fetch(`/api/reservations/${id}`, {
+                method: "DELETE"
+            });
+
+            if (res.ok) {
+                msgEl.textContent = "Lemondott foglalás törölve.";
+                await loadReservations();
+                return;
+            }
+
+            let detail = `HTTP ${res.status}`;
+            try {
+                const errData = await res.json();
+                if (errData && errData.message) {
+                    detail = errData.message;
+                }
+            } catch (_) {
+                // nem JSON válasz
+            }
+            msgEl.textContent = `Nem sikerült törölni a foglalást (${detail}).`;
+        } catch (err) {
+            msgEl.textContent = "Hálózati hiba történt a törlés során.";
+        }
     }
 
     async function changeStatus(id, status) {

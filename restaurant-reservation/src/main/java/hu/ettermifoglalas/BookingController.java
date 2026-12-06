@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -61,6 +62,29 @@ public class BookingController {
         return ResponseEntity.noContent().build();
     }
 
+    @DeleteMapping("/reservations/{id}")
+    @org.springframework.transaction.annotation.Transactional
+    public ResponseEntity<?> deleteReservation(@PathVariable Long id) {
+        var reservationOpt = reservationRepository.findById(id);
+        if (reservationOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Reservation reservation = reservationOpt.get();
+        if (!"CANCELLED".equalsIgnoreCase(reservation.getStatus())) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Csak CANCELLED állapotú foglalás törölhető."));
+        }
+
+        reservationLogRepository.deleteAll(
+                reservationLogRepository.findAll().stream()
+                        .filter(log -> log.getReservation() != null && id.equals(log.getReservation().getId()))
+                        .toList()
+        );
+
+        reservationRepository.delete(reservation);
+        return ResponseEntity.noContent().build();
+    }
 
     @GetMapping("/opening-hours")
     public List<OpeningHours> getOpeningHours() {
