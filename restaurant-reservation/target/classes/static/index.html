@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almakompót | Asztalfoglalás</title>
+    <link rel="stylesheet" href="indexstyle.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <a href="admin.html">
+            <img src="logo.png" alt="almakompót logó" height="65">
+        </a>
+        <div><span>Alma</span>kompót</div>
+    </div>
+    <nav>
+        <a href="#foglalas">Asztalfoglalás</a>
+        <a href="#asztalok">Asztalaink</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div>
+        <div class="eyebrow">Üdvözlünk éttermünkben!</div>
+        <h1>Jó ételek.<br>Szép pillanatok.</h1>
+        <p>
+            Foglald le előre a helyed, válaszd ki a számodra
+            megfelelő asztalt, és élvezd az együtt töltött időt.
+        </p>
+    </div>
+
+    <div class="hero-note">
+        <strong>Asztalfoglalás egyszerűen</strong><br>
+        Válaszd ki a dátumot és az időpontot a mai naptól kezdődően,
+        add meg a vendégek számát, és jelezd különleges igényeidet.
+    </div>
+</section>
+
+<main>
+    <section class="booking-card" id="foglalas">
+        <h2>Foglalj asztalt!</h2>
+        <p class="subtitle">
+            Töltsd ki az alábbi mezőket. A rendszer ellenőrzi a nyitvatartást,
+            valamint a választott asztal férőhelyét és foglaltságát.
+        </p>
+
+        <form id="reservationForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="guestName">Teljes név *</label>
+                    <input id="guestName" name="guestName"
+                           required maxlength="100"
+                           placeholder="Például Kovács Anna">
+                </div>
+
+                <div class="field">
+                    <label for="email">E-mail-cím *</label>
+                    <input id="email" name="email" type="email"
+                           required maxlength="150"
+                           placeholder="anna@example.com">
+                </div>
+
+                <div class="field">
+                    <label for="phone">Telefonszám *</label>
+                    <input id="phone" name="phone" type="tel"
+                           required maxlength="30"
+                           placeholder="+36 30 123 4567">
+                </div>
+
+                <div class="field">
+                    <label for="reservationDateTime">Dátum és időpont *</label>
+                    <input id="reservationDateTime"
+                           name="reservationDateTime"
+                           type="datetime-local" required>
+                    <small id="openingHoursHint" class="subtitle"></small>
+                </div>
+
+                <div class="field">
+                    <label for="guestCount">Vendégek száma *</label>
+                    <input id="guestCount" name="guestCount"
+                           type="number" min="1" max="20"
+                           value="2" required>
+                </div>
+
+                <div class="field">
+                    <label for="tableId">Asztal kiválasztása *</label>
+                    <select id="tableId" name="tableId" required>
+                        <option value="">Asztalok betöltése...</option>
+                    </select>
+                </div>
+
+                <div class="full-width">
+                    <label class="check-label">
+                        <input type="checkbox" id="nearWindow">
+                        Ablak melletti asztalt szeretnék
+                    </label>
+
+                    <label class="check-label" style="margin-top: 12px;">
+                        <input type="checkbox" id="accessible">
+                        Akadálymentesen megközelíthető asztalt szeretnék
+                    </label>
+                </div>
+
+                <div class="field full-width">
+                    <label for="specialRequests">
+                        Különleges kérések, megjegyzések
+                    </label>
+                    <textarea id="specialRequests"
+                              name="specialRequests" rows="3"
+                              maxlength="500"
+                              placeholder="Például születésnapi alkalom, gyerekülés..."></textarea>
+                </div>
+
+                <div class="full-width">
+                    <button class="primary-button" id="submitButton"
+                            type="submit">
+                        Foglalás elküldése
+                    </button>
+                    <div id="message" class="message"
+                         role="status" aria-live="polite"></div>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section class="tables-section" id="asztalok">
+        <h2>Asztalaink</h2>
+        <p class="subtitle">
+            Az étterem asztalai és azok főbb tulajdonságai.
+        </p>
+        <div id="tableGrid" class="table-grid">
+            <p class="loading">Asztalok betöltése...</p>
+        </div>
+    </section>
+</main>
+
+<footer>
+    Almakompót · Éttermi asztalfoglaló rendszer<br>
+    Egyetemi projekt
+</footer>
+
+<script>
+    const DAY_NAMES = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+    let allTables = [];
+    let allOpeningHours = [];
+
+    function getTodayDateString() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+
+    function applyMinDateBounds() {
+        const today = getTodayDateString();
+        const dtInput = document.getElementById("reservationDateTime");
+        dtInput.min = `${today}T00:00`;
+        dtInput.removeAttribute("max");
+
+        if (!dtInput.value) {
+            dtInput.value = `${today}T12:00`;
+        }
+        updateOpeningHoursHint();
+    }
+
+    async function loadOpeningHours() {
+        try {
+            const res = await fetch("/api/opening-hours");
+            if (!res.ok) return;
+            allOpeningHours = await res.json();
+            updateOpeningHoursHint();
+        } catch (e) {
+            // A backend így is ellenőrzi a nyitvatartást
+        }
+    }
+
+    function getOpeningHoursForDate(datePart) {
+        if (!datePart || !allOpeningHours.length) return null;
+        const [y, m, d] = datePart.split("-").map(Number);
+        const dayIndex = new Date(y, m - 1, d).getDay();
+        const dayName = DAY_NAMES[dayIndex];
+        return allOpeningHours.find(item =>
+            String(item.dayOfWeek).toUpperCase() === dayName
+        ) || null;
+    }
+
+    function updateOpeningHoursHint() {
+        const hint = document.getElementById("openingHoursHint");
+        const dtValue = document.getElementById("reservationDateTime").value;
+        if (!dtValue) {
+            hint.textContent = "";
+            return;
+        }
+        const datePart = dtValue.split("T")[0];
+        const oh = getOpeningHoursForDate(datePart);
+        if (!oh) {
+            hint.textContent = "";
+            return;
+        }
+        if (oh.closed) {
+            hint.textContent = "A kiválasztott napon az étterem zárva tart.";
+        } else {
+            const openStr = String(oh.openTime).slice(0, 5);
+            const closeStr = String(oh.closeTime).slice(0, 5);
+            hint.textContent = `Nyitvatartás ezen a napon: ${openStr} – ${closeStr}`;
+        }
+    }
+
+    async function loadTables() {
+        const select = document.getElementById("tableId");
+        const grid = document.getElementById("tableGrid");
+
+        try {
+            const res = await fetch("/api/tables");
+            allTables = await res.json();
+            renderTables();
+        } catch (e) {
+            select.innerHTML = `<option value="">Hiba az asztalok betöltésekor</option>`;
+            grid.innerHTML = `<p class="error">Nem sikerült betölteni az asztalokat.</p>`;
+        }
+    }
+
+    function renderTables() {
+        const select = document.getElementById("tableId");
+        const grid = document.getElementById("tableGrid");
+        const guestCount = parseInt(document.getElementById("guestCount").value || "1", 10);
+        const wantWindow = document.getElementById("nearWindow").checked;
+        const wantAccessible = document.getElementById("accessible").checked;
+
+        const filtered = allTables.filter(t =>
+            t.capacity >= guestCount &&
+            (!wantWindow || t.nearWindow) &&
+            (!wantAccessible || t.accessible)
+        );
+
+        const currentVal = select.value;
+        select.innerHTML = `<option value="">Válassz asztalt...</option>`;
+        for (const t of filtered) {
+            const tags = [];
+            if (t.nearWindow) tags.push("ablak mellett");
+            if (t.accessible) tags.push("akadálymentes");
+            const extra = tags.length ? ` (${tags.join(", ")})` : "";
+            const opt = document.createElement("option");
+            opt.value = t.id;
+            opt.textContent = `${t.tableNumber}. asztal – ${t.capacity} fő${extra}`;
+            select.appendChild(opt);
+        }
+        if (filtered.some(t => String(t.id) === currentVal)) {
+            select.value = currentVal;
+        }
+
+        if (!allTables.length) {
+            grid.innerHTML = `<p>Jelenleg nincs felvett asztal.</p>`;
+            return;
+        }
+
+        grid.innerHTML = allTables.map(t => `
+            <div class="table-card">
+                <h3>${t.tableNumber}. asztal</h3>
+                <p>Férőhely: <strong>${t.capacity} fő</strong></p>
+                <p>${t.nearWindow ? "✓ Ablak mellett" : "– Nem ablak melletti"}</p>
+                <p>${t.accessible ? "✓ Akadálymentes" : "– Nem akadálymentes"}</p>
+            </div>
+        `).join("");
+    }
+
+    function validateReservationDateTime(dtValue) {
+        if (!dtValue || !dtValue.includes("T")) {
+            return "Add meg a foglalás dátumát és időpontját.";
+        }
+
+        const today = getTodayDateString();
+        const [datePart, timePartRaw] = dtValue.split("T");
+
+        if (datePart < today) {
+            return "Múltbeli dátumra nem lehet foglalni!";
+        }
+
+        if (datePart === today) {
+            const now = new Date();
+
+            const currentTime =
+                String(now.getHours()).padStart(2, "0") + ":" +
+                String(now.getMinutes()).padStart(2, "0");
+
+            if (timePartRaw.slice(0, 5) < currentTime) {
+                return "Múltbeli időpontra nem lehet foglalni!";
+            }
+        }
+
+        const oh = getOpeningHoursForDate(datePart);
+
+        if (!oh) {
+            return "Ehhez a naphoz nincs nyitvatartási adat. Próbáld újra!";
+        }
+
+        if (oh.closed) {
+            return "A kiválasztott napon az étterem zárva tart!";
+        }
+
+        const selectedTime = timePartRaw.slice(0, 5);
+        const openTime = String(oh.openTime).slice(0, 5);
+        const closeTime = String(oh.closeTime).slice(0, 5);
+
+        if (selectedTime < openTime || selectedTime >= closeTime) {
+            return `Az étterem ebben az időpontban zárva tart! Nyitvatartás: ${openTime} – ${closeTime}.`;
+        }
+
+        return null;
+    }
+
+    document.getElementById("reservationDateTime").addEventListener("input", updateOpeningHoursHint);
+    document.getElementById("guestCount").addEventListener("input", renderTables);
+    document.getElementById("nearWindow").addEventListener("change", renderTables);
+    document.getElementById("accessible").addEventListener("change", renderTables);
+
+
+    document.getElementById("reservationForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        applyMinDateBounds();
+
+        const msg = document.getElementById("message");
+        const btn = document.getElementById("submitButton");
+        const dtValue = document.getElementById("reservationDateTime").value;
+
+        const validationError = validateReservationDateTime(dtValue);
+
+        if (validationError) {
+            msg.textContent = validationError;
+            msg.className = "message error";
+            return;
+        }
+
+        btn.disabled = true;
+        msg.textContent = "Foglalás küldése...";
+        msg.className = "message success";
+
+        const payload = {
+            guestName: document.getElementById("guestName").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            reservationDateTime: dtValue,
+            guestCount: parseInt(document.getElementById("guestCount").value, 10),
+            tableId: parseInt(document.getElementById("tableId").value, 10),
+            specialRequests: document.getElementById("specialRequests").value.trim()
+        };
+
+        try {
+            const res = await fetch("/api/reservations", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                msg.textContent = data.message || "Hiba történt a foglalás során.";
+                msg.className = "message error";
+
+            } else {
+                const selectedTable = allTables.find(
+                    t => String(t.id) === String(payload.tableId)
+                );
+
+                sessionStorage.setItem("lastReservation", JSON.stringify({
+                    ...payload,
+                    status: data.status || "PENDING",
+                    tableNumber: selectedTable
+                        ? selectedTable.tableNumber
+                        : data.table?.tableNumber
+                }));
+
+                window.location.href = "sikeres-foglalas.html";
+            }
+
+        } catch (err) {
+            msg.textContent = "Hálózati hiba történt.";
+            msg.className = "message error";
+
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+
+    applyMinDateBounds();
+    loadOpeningHours();
+    loadTables();
+</script>
+
+</body>
+</html>

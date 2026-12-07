@@ -7,11 +7,6 @@
     <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="Fejlesztes">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data/almakompot.mv.db" beforeDir="false" afterPath="$PROJECT_DIR$/data/almakompot.mv.db" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/hu/ettermifoglalas/BookingController$ReservationRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/hu/ettermifoglalas/BookingController$ReservationRequest.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/hu/ettermifoglalas/BookingController.class" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/hu/ettermifoglalas/BookingController.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/index.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -21,8 +16,8 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Class" />
         <option value="HTML File" />
+        <option value="Class" />
       </list>
     </option>
   </component>
@@ -69,8 +64,10 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "DefaultHtmlFileTemplate": "HTML File",
+    "JUnit.BookingControllerIntegrationTests.executor": "Run",
     "JavaScript Debug.admin.html.executor": "Run",
     "JavaScript Debug.index.html.executor": "Run",
+    "Maven.restaurant-reservation [org.apache.maven.plugins:maven-clean-plugin:3.5.0:clean].executor": "Run",
     "RequestMappingsPanelOrder0": "0",
     "RequestMappingsPanelOrder1": "1",
     "RequestMappingsPanelWidth0": "75",
@@ -94,7 +91,22 @@
     "to.speed.mode.migration.done": "true"
   }
 }]]></component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Spring Boot.RestaurantReservationApplication">
+    <configuration name="BookingControllerIntegrationTests" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="restaurant-reservation" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="hu.ettermifoglalas.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="hu.ettermifoglalas" />
+      <option name="MAIN_CLASS_NAME" value="hu.ettermifoglalas.BookingControllerIntegrationTests" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="RestaurantReservationApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
       <module name="restaurant-reservation" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="hu.ettermifoglalas.RestaurantReservationApplication" />
@@ -102,6 +114,11 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="JUnit.BookingControllerIntegrationTests" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SharedIndexes">
     <attachedChunks>
