@@ -276,21 +276,37 @@
         const [datePart, timePartRaw] = dtValue.split("T");
 
         if (datePart < today) {
-            return `Csak a mai naptól (${today}) kezdődően lehet foglalni.`;
+            return "Múltbeli dátumra nem lehet foglalni!";
+        }
+
+        if (datePart === today) {
+            const now = new Date();
+
+            const currentTime =
+                String(now.getHours()).padStart(2, "0") + ":" +
+                String(now.getMinutes()).padStart(2, "0");
+
+            if (timePartRaw.slice(0, 5) < currentTime) {
+                return "Múltbeli időpontra nem lehet foglalni!";
+            }
         }
 
         const oh = getOpeningHoursForDate(datePart);
-        if (oh) {
-            if (oh.closed) {
-                return "A kiválasztott napon az étterem zárva tart.";
-            }
-            const selectedTime = timePartRaw.slice(0, 5);
-            const openTime = String(oh.openTime).slice(0, 5);
-            const closeTime = String(oh.closeTime).slice(0, 5);
 
-            if (selectedTime < openTime || selectedTime > closeTime) {
-                return `A kiválasztott időpont kívül esik a nyitvatartáson (${openTime} – ${closeTime}).`;
-            }
+        if (!oh) {
+            return "Ehhez a naphoz nincs nyitvatartási adat. Próbáld újra!";
+        }
+
+        if (oh.closed) {
+            return "A kiválasztott napon az étterem zárva tart!";
+        }
+
+        const selectedTime = timePartRaw.slice(0, 5);
+        const openTime = String(oh.openTime).slice(0, 5);
+        const closeTime = String(oh.closeTime).slice(0, 5);
+
+        if (selectedTime < openTime || selectedTime >= closeTime) {
+            return `Az étterem ebben az időpontban zárva tart! Nyitvatartás: ${openTime} – ${closeTime}.`;
         }
 
         return null;
