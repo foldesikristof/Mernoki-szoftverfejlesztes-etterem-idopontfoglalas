@@ -5,7 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="Fejlesztes">
+      <changelist_data name="joci2" email="joci20040114@gmail.com" automatic="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/almakompot.mv.db" beforeDir="false" afterPath="$PROJECT_DIR$/data/almakompot.mv.db" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -21,6 +23,11 @@
     </option>
   </component>
   <component name="Git.Settings">
+    <option name="PREVIOUS_COMMIT_AUTHORS">
+      <list>
+        <option value="joci2 &lt;joci20040114@gmail.com&gt;" />
+      </list>
+    </option>
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
         <entry key="$PROJECT_DIR$" value="main" />
@@ -34,12 +41,12 @@
     &quot;assignee&quot;: &quot;F00rkaS&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/foldesikristof/Mernoki-szoftverfejlesztes-etterem-idopontfoglalas.git&quot;,
-    &quot;accountId&quot;: &quot;1f0e3715-42ce-48e3-b68e-6201323667f7&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/foldesikristof/Mernoki-szoftverfejlesztes-etterem-idopontfoglalas.git",
+    "accountId": "13c0e36f-8d0e-4f1e-8baf-4b26b6a74e3c"
   }
-}</component>
+}]]></component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 0
 }</component>
