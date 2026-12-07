@@ -5,9 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="Fejlesztes">
-      <changelist_data name="joci2" email="joci20040114@gmail.com" automatic="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/resources/static/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data/almakompot.mv.db" beforeDir="false" afterPath="$PROJECT_DIR$/data/almakompot.mv.db" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/restaurant-reservation/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/hu/ettermifoglalas/BookingController$ReservationRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/hu/ettermifoglalas/BookingController$ReservationRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/hu/ettermifoglalas/BookingController.class" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/hu/ettermifoglalas/BookingController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/target/classes/static/index.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -28,6 +32,7 @@
         <option value="joci2 &lt;joci20040114@gmail.com&gt;" />
       </list>
     </option>
+    <option name="PUSH_AUTO_UPDATE" value="true" />
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
         <entry key="$PROJECT_DIR$" value="main" />
