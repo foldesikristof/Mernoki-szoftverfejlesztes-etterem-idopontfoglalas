@@ -317,6 +317,7 @@
     document.getElementById("nearWindow").addEventListener("change", renderTables);
     document.getElementById("accessible").addEventListener("change", renderTables);
 
+
     document.getElementById("reservationForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         applyMinDateBounds();
@@ -326,13 +327,16 @@
         const dtValue = document.getElementById("reservationDateTime").value;
 
         const validationError = validateReservationDateTime(dtValue);
+
         if (validationError) {
             msg.textContent = validationError;
+            msg.className = "message error";
             return;
         }
 
         btn.disabled = true;
         msg.textContent = "Foglalás küldése...";
+        msg.className = "message success";
 
         const payload = {
             guestName: document.getElementById("guestName").value.trim(),
@@ -350,25 +354,38 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload)
             });
+
             const data = await res.json();
 
             if (!res.ok) {
                 msg.textContent = data.message || "Hiba történt a foglalás során.";
+                msg.className = "message error";
+
             } else {
-                const selectedTable = allTables.find(t => String(t.id) === String(payload.tableId));
+                const selectedTable = allTables.find(
+                    t => String(t.id) === String(payload.tableId)
+                );
+
                 sessionStorage.setItem("lastReservation", JSON.stringify({
                     ...payload,
                     status: data.status || "PENDING",
-                    tableNumber: selectedTable ? selectedTable.tableNumber : data.table?.tableNumber
+                    tableNumber: selectedTable
+                        ? selectedTable.tableNumber
+                        : data.table?.tableNumber
                 }));
+
                 window.location.href = "sikeres-foglalas.html";
             }
+
         } catch (err) {
             msg.textContent = "Hálózati hiba történt.";
+            msg.className = "message error";
+
         } finally {
             btn.disabled = false;
         }
     });
+
 
     applyMinDateBounds();
     loadOpeningHours();
