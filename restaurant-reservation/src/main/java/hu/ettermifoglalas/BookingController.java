@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -133,19 +132,57 @@ public class BookingController {
             );
         }
 
-        LocalDateTime dateTime = LocalDateTime.parse(req.reservationDateTime());
-        String dayName = dateTime.getDayOfWeek().name(); // pl. MONDAY, SUNDAY
+
+        LocalDateTime dateTime;
+
+        try {
+            dateTime = LocalDateTime.parse(req.reservationDateTime());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "Érvénytelen dátum vagy időpont.")
+            );
+        }
+
+        LocalDateTime now = LocalDateTime.now()
+                .withSecond(0).withNano(0);
+
+        if (dateTime.isBefore(now)) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "Múltbeli időpontra nem lehet foglalni!")
+            );
+        }
+
+        String dayName = dateTime.getDayOfWeek().name();
         LocalTime time = dateTime.toLocalTime();
 
-        var hoursOpt = openingHoursRepository.findByDayOfWeekIgnoreCase(dayName);
-        if (hoursOpt.isPresent()) {
-            OpeningHours oh = hoursOpt.get();
-            if (oh.isClosed() || time.isBefore(oh.getOpenTime()) || time.isAfter(oh.getCloseTime())) {
-                return ResponseEntity.badRequest().body(
-                        Map.of("message", "A kiválasztott időpontban az étterem zárva tart (" +
-                                oh.getOpenTime() + " - " + oh.getCloseTime() + ").")
-                );
-            }
+        var hoursOpt =
+                openingHoursRepository.findByDayOfWeekIgnoreCase(dayName);
+
+        if (hoursOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message",
+                            "Ehhez a naphoz nincs beállítva nyitvatartás.")
+            );
+        }
+
+        OpeningHours oh = hoursOpt.get();
+
+        if (oh.isClosed()) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message",
+                            "A kiválasztott napon az étterem zárva tart!")
+            );
+        }
+
+        if (time.isBefore(oh.getOpenTime()) ||
+                !time.isBefore(oh.getCloseTime())) {
+
+            return ResponseEntity.badRequest().body(
+                    Map.of("message",
+                            "Az étterem ebben az időpontban zárva tart! " +
+                                    "Nyitvatartás: " + oh.getOpenTime() +
+                                    " - " + oh.getCloseTime())
+            );
         }
 
         boolean conflict = reservationRepository.findAll().stream()

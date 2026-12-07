@@ -5,9 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0abdeed1-819e-41af-be4d-3005b2c34c39" name="Changes" comment="Fejlesztes">
-      <changelist_data name="joci2" email="joci20040114@gmail.com" automatic="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/almakompot.mv.db" beforeDir="false" afterPath="$PROJECT_DIR$/data/almakompot.mv.db" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/restaurant-reservation/src/main/java/hu/ettermifoglalas/BookingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/restaurant-reservation/src/main/java/hu/ettermifoglalas/BookingController.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
